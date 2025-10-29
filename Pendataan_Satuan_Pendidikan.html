@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Pendataan Satuan Pendidikan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2c3e50;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --info: #17a2b8;
+            --light: #ecf0f1;
+            --dark: #34495e;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        .sidebar {
+            background-color: var(--secondary);
+            color: white;
+            min-height: 100vh;
+            padding: 0;
+            box-shadow: 3px 0 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sidebar .logo {
+            padding: 20px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+        
+        .sidebar .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            padding: 15px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s;
+        }
+        
+        .sidebar .nav-link:hover, .sidebar .nav-link.active {
+            color: white;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .sidebar .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+        
+        .main-content {
+            padding: 20px;
+        }
+        
+        .header {
+            background-color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            transition: transform 0.3s;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            font-weight: 600;
+            padding: 15px 20px;
+            border-radius: 10px 10px 0 0 !important;
+        }
+        
+        .stat-card {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .stat-card i {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .stat-card .count {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        
+        .stat-card .label {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            border-color: var(--success);
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            border-color: var(--warning);
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            border-color: var(--danger);
+        }
+        
+        .btn-info {
+            background-color: var(--info);
+            border-color: var(--info);
+        }
+        
+        .table th {
+            background-color: var(--light);
+            font-weight: 600;
+        }
+        
+        .badge-tk {
+            background-color: #e74c3c;
+        }
+        
+        .badge-sd {
+            background-color: #3498db;
+        }
+        
+        .badge-smp {
+            background-color: #9b59b6;
+        }
+        
+        .badge-sertifikasi {
+            background-color: var(--success);
+        }
+        
+        .badge-belum-sertifikasi {
+            background-color: var(--warning);
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 0.25rem rgba(52, 152, 219, 0.25);
+        }
+        
+        .modal-header {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        
+        .filter-section {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 sidebar">
+                <div class="logo">
+                    <h4><i class="fas fa-school"></i> Data Pendidikan</h4>
+                </div>
+                <ul class="nav flex-column">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" data-page="dashboard">
+                            <i class="fas fa-tachometer-alt"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="guru">
+                            <i class="fas fa-chalkboard-teacher"></i> Data Guru
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" data-page="tenaga-kependidikan">
+                            <i class="fas fa-user-tie"></i> Data Tenaga Kependidikan
+                        </a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 main-content">
+                <!-- Header -->
+                <div class="header d-flex justify-content-between align-items-center">
+                    <h3 id="page-title">Dashboard</h3>
+                    <div class="user-info">
+                        <span><i class="fas fa-user-circle"></i> Admin</span>
+                    </div>
+                </div>
+
+                <!-- Dashboard Content -->
+                <div id="dashboard-content" class="page-content">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <div class="card stat-card">
+                                <div class="card-body text-primary">
+                                    <i class="fas fa-school"></i>
+                                    <div class="count">15</div>
+                                    <div class="label">Total Satuan Pendidikan</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card">
+                                <div class="card-body text-success">
+                                    <i class="fas fa-chalkboard-teacher"></i>
+                                    <div class="count">245</div>
+                                    <div class="label">Total Guru</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card">
+                                <div class="card-body text-warning">
+                                    <i class="fas fa-user-tie"></i>
+                                    <div class="count">78</div>
+                                    <div class="label">Tenaga Kependidikan</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="card stat-card">
+                                <div class="card-body text-danger">
+                                    <i class="fas fa-users"></i>
+                                    <div class="count">3,245</div>
+                                    <div class="label">Total Siswa</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="fas fa-chart-bar me-2"></i>Statistik Pendidikan per Jenjang
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="jenjangChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card">
+                                <div class="card-header">
+                                    <i class="fas fa-chart-pie me-2"></i>Status Sertifikasi Guru
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <canvas id="sertifikasiChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header d-flex justify-content-between align-items-center">
+                                    <span><i class="fas fa-list me-2"></i>Daftar Satuan Pendidikan Terbaru</span>
+                                    <button class="btn btn-sm btn-primary"><i class="fas fa-plus me-1"></i> Tambah</button>
+                                </div>
+                                <div class="card-body">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>NPSN</th>
+                                                    <th>Nama Satuan Pendidikan</th>
+                                                    <th>Jenjang</th>
+                                                    <th>Alamat</th>
+                                                    <th>Status</th>
+                                                    <th>Aksi</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <td>10123456</td>
+                                                    <td>TK Negeri Pembina</td>
+                                                    <td><span class="badge badge-tk text-white p-2">TK</span></td>
+                                                    <td>Jl. Pendidikan No. 123</td>
+                                                    <td><span class="badge bg-success">Aktif</span></td>
+                                                    <td>
+                                                        <button class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></button>
+                                                        <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>20123457</td>
+                                                    <td>SD Negeri 1 Kota Baru</td>
+                                                    <td><span class="badge badge-sd text-white p-2">SD</span></td>
+                                                    <td>Jl. Merdeka No. 45</td>
+                                                    <td><span class="badge bg-success">Aktif</span></td>
+                                                    <td>
+                                                        <button class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></button>
+                                                        <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                                    </td>
+                                                </tr>
+                                                <tr>
+                                                    <td>30123458</td>
+                                                    <td>SMP Negeri 2 Mandiri</td>
+                                                    <td><span class="badge badge-smp text-white p-2">SMP</span></td>
+                                                    <td>Jl. Kemerdekaan No. 67</td>
+                                                    <td><span class="badge bg-success">Aktif</span></td>
+                                                    <td>
+                                                        <button class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></button>
+                                                        <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Guru Content -->
+                <div id="guru-content" class="page-content d-none">
+                    <div class="filter-section">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <label for="filterJenjang" class="form-label">Filter Jenjang</label>
+                                <select class="form-select" id="filterJenjang">
+                                    <option value="">Semua Jenjang</option>
+                                    <option value="tk">TK</option>
+                                    <option value="sd">SD</option>
+                                    <option value="smp">SMP</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="filterSertifikasi" class="form-label">Filter Sertifikasi</label>
+                                <select class="form-select" id="filterSertifikasi">
+                                    <option value="">Semua Status</option>
+                                    <option value="sertifikasi">Sudah Sertifikasi</option>
+                                    <option value="belum">Belum Sertifikasi</option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="searchGuru" class="form-label">Cari Nama/NIP</label>
+                                <input type="text" class="form-control" id="searchGuru" placeholder="Masukkan kata kunci...">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-chalkboard-teacher me-2"></i>Data Guru</span>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tambahGuruModal">
+                                <i class="fas fa-plus me-1"></i> Tambah Guru
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>NIP</th>
+                                            <th>Nama</th>
+                                            <th>Jenjang</th>
+                                            <th>Mata Pelajaran</th>
+                                            <th>Status Kepegawaian</th>
+                                            <th>Status Sertifikasi</th>
+                                            <th>Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>196512101987031002</td>
+                                            <td>Dr. Siti Rahayu, M.Pd.</td>
+                                            <td><span class="badge badge-smp text-white p-2">SMP</span></td>
+                                            <td>Matematika</td>
+                                            <td><span class="badge bg-success">Aktif</span></td>
+                                            <td><span class="badge badge-sertifikasi text-white p-2">Sudah Sertifikasi</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></button>
+                                                <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>197003151994122001</td>
+                                            <td>Drs. Bambang Sutrisno</td>
+                                            <td><span class="badge badge-sd text-white p-2">SD</span></td>
+                                            <td>Kelas Rendah</td>
+                                            <td><span class="badge bg-success">Aktif</span></td>
+                                            <td><span class="badge badge-sertifikasi text-white p-2">Sudah Sertifikasi</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></button>
+                                                <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>198205202005012003</td>
+                                            <td>Maya Indah Sari, S.Pd.</td>
+                                            <td><span class="badge badge-tk text-white p-2">TK</span></td>
+                                            <td>Guru Kelas</td>
+                                            <td><span class="badge bg-success">Aktif</span></td>
+                                            <td><span class="badge badge-sertifikasi text-white p-2">Sudah Sertifikasi</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></button>
+                                                <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>199008102015022001</td>
+                                            <td>Rina Marlina, S.Pd.</td>
+                                            <td><span class="badge badge-sd text-white p-2">SD</span></td>
+                                            <td>Pendidikan Jasmani</td>
+                                            <td><span class="badge bg-success">Aktif</span></td>
+                                            <td><span class="badge badge-belum-sertifikasi text-white p-2">Belum Sertifikasi</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></button>
+                                                <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>199512152020031002</td>
+                                            <td>Ahmad Fauzi, S.Pd.</td>
+                                            <td><span class="badge badge-smp text-white p-2">SMP</span></td>
+                                            <td>Bahasa Indonesia</td>
+                                            <td><span class="badge bg-success">Aktif</span></td>
+                                            <td><span class="badge badge-belum-sertifikasi text-white p-2">Belum Sertifikasi</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></button>
+                                                <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Data Tenaga Kependidikan Content -->
+                <div id="tenaga-kependidikan-content" class="page-content d-none">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-user-tie me-2"></i>Data Tenaga Kependidikan</span>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#tambahTenagaModal">
+                                <i class="fas fa-plus me-1"></i> Tambah Tenaga
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>NIP</th>
+                                            <th>Nama</th>
+                                            <th>Jenjang</th>
+                                            <th>Jabatan</th>
+                                            <th>Status</th>
+                                            <th>Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>196804121989031004</td>
+                                            <td>Drs. Agus Salim</td>
+                                            <td><span class="badge badge-smp text-white p-2">SMP</span></td>
+                                            <td>Kepala Sekolah</td>
+                                            <td><span class="badge bg-success">Aktif</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></button>
+                                                <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>197512031998022001</td>
+                                            <td>Ratna Sari, S.E.</td>
+                                            <td><span class="badge badge-sd text-white p-2">SD</span></td>
+                                            <td>Administrasi</td>
+                                            <td><span class="badge bg-success">Aktif</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></button>
+                                                <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>198209152006041002</td>
+                                            <td>Joko Prasetyo</td>
+                                            <td><span class="badge badge-tk text-white p-2">TK</span></td>
+                                            <td>Tenaga Kebersihan</td>
+                                            <td><span class="badge bg-success">Aktif</span></td>
+                                            <td>
+                                                <button class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></button>
+                                                <button class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Guru -->
+    <div class="modal fade" id="tambahGuruModal" tabindex="-1" aria-labelledby="tambahGuruModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="tambahGuruModalLabel">Tambah Data Guru</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="nip" class="form-label">NIP</label>
+                                    <input type="text" class="form-control" id="nip">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="namaGuru" class="form-label">Nama Lengkap</label>
+                                    <input type="text" class="form-control" id="namaGuru">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="jenjangGuru" class="form-label">Jenjang</label>
+                                    <select class="form-select" id="jenjangGuru">
+                                        <option selected>Pilih Jenjang</option>
+                                        <option value="tk">TK</option>
+                                        <option value="sd">SD</option>
+                                        <option value="smp">SMP</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="mapel" class="form-label">Mata Pelajaran</label>
+                                    <input type="text" class="form-control" id="mapel">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="statusGuru" class="form-label">Status Kepegawaian</label>
+                                    <select class="form-select" id="statusGuru">
+                                        <option selected>Pilih Status</option>
+                                        <option value="aktif">Aktif</option>
+                                        <option value="nonaktif">Non Aktif</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="sertifikasiGuru" class="form-label">Status Sertifikasi</label>
+                                    <select class="form-select" id="sertifikasiGuru">
+                                        <option selected>Pilih Status</option>
+                                        <option value="sertifikasi">Sudah Sertifikasi</option>
+                                        <option value="belum">Belum Sertifikasi</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <label for="tahunSertifikasi" class="form-label">Tahun Sertifikasi</label>
+                                    <input type="number" class="form-control" id="tahunSertifikasi" min="1990" max="2023">
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Tenaga Kependidikan -->
+    <div class="modal fade" id="tambahTenagaModal" tabindex="-1" aria-labelledby="tambahTenagaModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="tambahTenagaModalLabel">Tambah Tenaga Kependidikan</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form>
+                        <div class="mb-3">
+                            <label for="nipTenaga" class="form-label">NIP</label>
+                            <input type="text" class="form-control" id="nipTenaga">
+                        </div>
+                        <div class="mb-3">
+                            <label for="namaTenaga" class="form-label">Nama Lengkap</label>
+                            <input type="text" class="form-control" id="namaTenaga">
+                        </div>
+                        <div class="mb-3">
+                            <label for="jenjangTenaga" class="form-label">Jenjang</label>
+                            <select class="form-select" id="jenjangTenaga">
+                                <option selected>Pilih Jenjang</option>
+                                <option value="tk">TK</option>
+                                <option value="sd">SD</option>
+                                <option value="smp">SMP</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="jabatan" class="form-label">Jabatan</label>
+                            <input type="text" class="form-control" id="jabatan">
+                        </div>
+                        <div class="mb-3">
+                            <label for="statusTenaga" class="form-label">Status</label>
+                            <select class="form-select" id="statusTenaga">
+                                <option selected>Pilih Status</option>
+                                <option value="aktif">Aktif</option>
+                                <option value="nonaktif">Non Aktif</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Batal</button>
+                    <button type="button" class="btn btn-primary">Simpan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Navigation
+        document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                // Update active menu
+                document.querySelectorAll('.sidebar .nav-link').forEach(item => {
+                    item.classList.remove('active');
+                });
+                this.classList.add('active');
+                
+                // Update page title
+                const pageTitle = document.getElementById('page-title');
+                pageTitle.textContent = this.textContent.trim();
+                
+                // Show selected page content
+                const pageId = this.getAttribute('data-page');
+                document.querySelectorAll('.page-content').forEach(page => {
+                    page.classList.add('d-none');
+                });
+                
+                document.getElementById(`${pageId}-content`).classList.remove('d-none');
+            });
+        });
+
+        // Charts
+        document.addEventListener('DOMContentLoaded', function() {
+            // Statistik Pendidikan per Jenjang
+            const jenjangCtx = document.getElementById('jenjangChart').getContext('2d');
+            const jenjangChart = new Chart(jenjangCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['TK', 'SD', 'SMP'],
+                    datasets: [{
+                        label: 'Jumlah Satuan Pendidikan',
+                        data: [5, 7, 3],
+                        backgroundColor: [
+                            'rgba(231, 76, 60, 0.7)',
+                            'rgba(52, 152, 219, 0.7)',
+                            'rgba(155, 89, 182, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(231, 76, 60, 1)',
+                            'rgba(52, 152, 219, 1)',
+                            'rgba(155, 89, 182, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Status Sertifikasi Guru
+            const sertifikasiCtx = document.getElementById('sertifikasiChart').getContext('2d');
+            const sertifikasiChart = new Chart(sertifikasiCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Sudah Sertifikasi', 'Belum Sertifikasi'],
+                    datasets: [{
+                        data: [165, 80],
+                        backgroundColor: [
+                            'rgba(39, 174, 96, 0.7)',
+                            'rgba(243, 156, 18, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(39, 174, 96, 1)',
+                            'rgba(243, 156, 18, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        });
+
+        // Filter functionality for Data Guru
+        document.getElementById('filterJenjang').addEventListener('change', filterGuru);
+        document.getElementById('filterSertifikasi').addEventListener('change', filterGuru);
+        document.getElementById('searchGuru').addEventListener('input', filterGuru);
+
+        function filterGuru() {
+            const jenjangFilter = document.getElementById('filterJenjang').value;
+            const sertifikasiFilter = document.getElementById('filterSertifikasi').value;
+            const searchFilter = document.getElementById('searchGuru').value.toLowerCase();
+            
+            const rows = document.querySelectorAll('#guru-content table tbody tr');
+            
+            rows.forEach(row => {
+                const jenjang = row.cells[2].textContent.toLowerCase();
+                const sertifikasi = row.cells[5].textContent.toLowerCase();
+                const nama = row.cells[1].textContent.toLowerCase();
+                const nip = row.cells[0].textContent.toLowerCase();
+                
+                const jenjangMatch = !jenjangFilter || 
+                    (jenjangFilter === 'tk' && jenjang.includes('tk')) ||
+                    (jenjangFilter === 'sd' && jenjang.includes('sd')) ||
+                    (jenjangFilter === 'smp' && jenjang.includes('smp'));
+                    
+                const sertifikasiMatch = !sertifikasiFilter || 
+                    (sertifikasiFilter === 'sertifikasi' && sertifikasi.includes('sudah')) ||
+                    (sertifikasiFilter === 'belum' && sertifikasi.includes('belum'));
+                    
+                const searchMatch = !searchFilter || 
+                    nama.includes(searchFilter) || 
+                    nip.includes(searchFilter);
+                
+                if (jenjangMatch && sertifikasiMatch && searchMatch) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
